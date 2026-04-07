@@ -24,18 +24,15 @@ public class PhotoService
 
     public List<PhotoInfo> Refresh()
     {
-        Console.WriteLine("Refreshing photo metadata cache... from directory: " + _photoDirectory);
         var extensions = new[] { ".jpg", ".jpeg", ".png", ".heic" };
         var files = System.IO.Directory.GetFiles(_photoDirectory)
             .Where(f => extensions.Contains(Path.GetExtension(f).ToLower()))
             .OrderBy(f => f)  // filename order acts as walk sequence
             .ToList();
 
-        Console.WriteLine($"Found {files.Count} photo files.");
         var photos = new List<PhotoInfo>();
         foreach (var file in files)
         {
-            Console.WriteLine("Processing file: " + file);
             var info = ExtractPhotoInfo(file);
             if (info != null) photos.Add(info);
         }
@@ -50,11 +47,9 @@ public class PhotoService
         {
             var directories = ImageMetadataReader.ReadMetadata(filePath);
             var gps = directories.OfType<GpsDirectory>().FirstOrDefault();
-            Console.WriteLine($"Extracted GPS metadata for {filePath}: {gps}");
             if (gps == null) return null;
 
             var location = gps.GetGeoLocation();
-            Console.WriteLine($"Extracted location for {filePath}: {location}");
             if (location == null || !location.HasValue) return null;
             var notNullLocation = location.GetValueOrDefault();
 
@@ -82,7 +77,6 @@ public class PhotoService
         }
         catch
         {
-            Console.WriteLine("Failed to read metadata from file: " + filePath);
             return null; // skip files that can't be read
         }
     }
